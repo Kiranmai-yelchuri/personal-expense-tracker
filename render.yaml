@@ -1,0 +1,36 @@
+services:
+  - type: web
+    name: personal-expense-tracker
+    runtime: node
+    plan: free
+    buildCommand: npm --prefix backend ci --include=dev && npm --prefix backend exec -- prisma generate
+    startCommand: npm --prefix backend start
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: HOST
+        value: 0.0.0.0
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: TRUST_PROXY
+        value: "1"
+      - key: BUSINESS_TIMEZONE
+        value: Asia/Kolkata
+      - key: EMAIL_PROVIDER
+        value: brevo
+      - key: BREVO_FROM_NAME
+        value: Personal Expense Tracker
+      - key: APP_ORIGIN
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: DIRECT_URL
+        sync: false
+      - key: CSRF_SECRET
+        sync: false
+      - key: BREVO_API_KEY
+        sync: false
+      - key: BREVO_FROM_EMAIL
+        sync: false

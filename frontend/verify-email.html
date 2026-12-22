@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <title>Verify Email — Personal Expense Tracker</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/auth.css" />
+  <script src="js/theme.js"></script>
+</head>
+<body>
+  <div id="auth-page-shell" class="auth-page">
+    <header class="auth-topbar">
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="5" width="20" height="14" rx="2" />
+            <line x1="2" y1="10" x2="22" y2="10" />
+          </svg>
+        </span>
+        <span class="brand-name">ExpenseTracker</span>
+      </div>
+
+      <button
+        id="theme-toggle"
+        type="button"
+        class="theme-switch"
+        role="switch"
+        aria-checked="false"
+        aria-label="Toggle dark mode"
+      >
+        <span class="theme-switch-track">
+          <span class="theme-switch-thumb"></span>
+        </span>
+        <span id="theme-toggle-text" class="theme-switch-text">Light</span>
+      </button>
+    </header>
+
+    <main class="auth-main">
+      <section class="auth-card" aria-labelledby="verify-heading">
+        <div class="auth-header">
+          <h1 id="verify-heading" class="auth-title">Verify your email</h1>
+          <p class="auth-subtitle">Confirm your email address to activate sign-in for your account.</p>
+        </div>
+
+        <div id="verify-state-ready" hidden>
+          <p class="section-subtitle">Click the button below to complete email verification. Opening this page alone does not consume your verification link.</p>
+          <button id="verify-email-btn" type="button" class="btn btn-primary auth-submit-btn">
+            Verify Email
+          </button>
+        </div>
+
+        <div id="verify-state-loading" class="session-gate-card" hidden>
+          <div class="spinner" aria-hidden="true"></div>
+          <p class="section-subtitle">Verifying your email address...</p>
+        </div>
+
+        <div id="verify-state-success" hidden>
+          <div class="auth-alert auth-alert--info" role="status">
+            Email verified successfully. You can now sign in with your account credentials.
+          </div>
+          <a id="verify-signin-link" href="/login" class="btn btn-primary auth-submit-btn">
+            Sign in
+          </a>
+        </div>
+
+        <div id="verify-state-missing" hidden>
+          <div class="auth-alert auth-alert--error" role="alert">
+            No valid verification token was found in this link. Please open the link from your email again or request a new verification email.
+          </div>
+          <a href="/resend-verification" class="btn btn-primary auth-submit-btn">
+            Resend verification email
+          </a>
+        </div>
+
+        <div id="verify-state-invalid" hidden>
+          <div id="verify-invalid-message" class="auth-alert auth-alert--error" role="alert">
+            This verification link is invalid or has expired.
+          </div>
+          <a href="/resend-verification" class="btn btn-primary auth-submit-btn">
+            Request new verification email
+          </a>
+        </div>
+
+        <div id="verify-state-error" hidden>
+          <div id="verify-error-message" class="auth-alert auth-alert--error" role="alert">
+            Unable to reach the server right now.
+          </div>
+          <button id="verify-retry-btn" type="button" class="btn btn-primary auth-submit-btn">
+            Try Again
+          </button>
+        </div>
+
+        <div class="auth-footer">
+          <a href="/login" class="auth-link">Back to Sign in</a>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/verify-email.js"></script>
+</body>
+</html>

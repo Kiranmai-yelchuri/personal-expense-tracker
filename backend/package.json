@@ -1,0 +1,68 @@
+{
+  "name": "personal-expense-tracker-backend",
+  "version": "1.0.0",
+  "engines": {
+    "node": ">=22.0.0 <23.0.0",
+    "npm": ">=10.0.0"
+  },
+  "description": "Backend API and static host for the Personal Expense Tracker application",
+  "type": "module",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "nodemon src/server.js",
+    "test": "node --test \"tests/app.test.js\"",
+    "test:db": "node --test \"tests/database.test.js\"",
+    "test:auth": "node --test \"tests/auth.test.js\"",
+    "test:transactions": "node --test \"tests/transactions.test.js\"",
+    "test:budgets": "node --test \"tests/budgets.test.js\"",
+    "test:phase16": "node --test \"tests/phase16-frontend-integration.test.js\"",
+    "test:dashboard": "node --test \"tests/dashboard.test.js\"",
+    "test:analytics": "node --test \"tests/analytics.test.js\"",
+    "test:phase17": "node --test \"tests/phase17-frontend-integration.test.js\"",
+    "test:deletion": "node --test \"tests/phase17-deletion-regression.test.js\"",
+    "test:users": "node --test \"tests/users.test.js\"",
+    "test:password": "node --test \"tests/password-change.test.js\"",
+    "test:phase18": "node --test \"tests/phase18-frontend-integration.test.js\"",
+    "test:verify": "node --test \"tests/email-verification.test.js\"",
+    "test:recovery": "node --test \"tests/password-recovery.test.js\"",
+    "test:phase19": "node --test \"tests/phase19-frontend-integration.test.js\"",
+    "test:audit": "node --test \"tests/phase21-security-audit.test.js\"",
+    "test:prod": "node --test \"tests/production-config-brevo.test.js\"",
+    "test:all": "node --test \"tests/*.test.js\"",
+    "prisma:validate": "prisma validate",
+    "prisma:generate": "prisma generate",
+    "prisma:migrate:dev": "prisma migrate dev",
+    "prisma:migrate:deploy": "prisma migrate deploy",
+    "prisma:migrate:status": "prisma migrate status",
+    "prisma:studio": "prisma studio",
+    "manual:fixture:setup": "node scripts/manual-test-fixture.mjs --setup",
+    "manual:fixture:setup-second": "node scripts/manual-test-fixture.mjs --setup-second",
+    "manual:fixture:cleanup": "node scripts/manual-test-fixture.mjs --cleanup",
+    "manual:phase17:setup": "node scripts/manual-phase17-fixture.mjs --setup",
+    "manual:phase17:cleanup": "node scripts/manual-phase17-fixture.mjs --cleanup",
+    "manual:server": "node scripts/start-manual-test-server.mjs"
+  },
+  "keywords": [
+    "expense-tracker",
+    "express",
+    "nodejs"
+  ],
+  "private": true,
+  "license": "UNLICENSED",
+  "dependencies": {
+    "@prisma/client": "^6.19.3",
+    "argon2": "^0.45.2",
+    "cookie-parser": "^1.4.7",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "helmet": "^8.3.0",
+    "nodemailer": "^10.6.6",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.14",
+    "prisma": "^6.19.3",
+    "supertest": "^7.3.2"
+  }
+}

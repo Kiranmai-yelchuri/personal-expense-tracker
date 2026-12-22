@@ -1,0 +1,1515 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Personal Expense Tracker</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/auth.css" />
+  <script src="js/theme.js"></script>
+</head>
+<body>
+  <!-- Neutral Session Loading Gate -->
+  <div id="auth-loading-screen" class="session-gate" aria-live="polite">
+    <div class="session-gate-card">
+      <div class="spinner" aria-hidden="true"></div>
+      <p class="section-subtitle">Loading your account...</p>
+    </div>
+  </div>
+
+  <!-- Retryable Service Unavailable State -->
+  <div id="auth-unavailable-screen" class="session-gate" role="alert" hidden>
+    <div class="session-gate-card">
+      <h1 class="auth-title">Service Unavailable</h1>
+      <p id="auth-unavailable-message" class="auth-subtitle">
+        Unable to connect to the server. Check your connection and try again.
+      </p>
+      <button id="auth-retry-btn" type="button" class="btn btn-primary">
+        Retry
+      </button>
+    </div>
+  </div>
+
+  <div id="app-shell" class="app-shell" hidden>
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebar-overlay" class="sidebar-overlay" aria-hidden="true"></div>
+
+    <!-- Left Navigation Sidebar -->
+    <aside id="sidebar" class="sidebar" aria-label="Primary navigation">
+      <div class="sidebar-header">
+        <div class="brand">
+          <span class="brand-icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="5" width="20" height="14" rx="2" />
+              <line x1="2" y1="10" x2="22" y2="10" />
+            </svg>
+          </span>
+          <span class="brand-name">ExpenseTracker</span>
+        </div>
+        <button
+          id="sidebar-close"
+          type="button"
+          class="icon-btn mobile-only"
+          aria-label="Close navigation menu"
+        >
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Main sections">
+        <button type="button" class="nav-item is-active" data-section="dashboard" aria-current="page">
+          <svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="7" height="9" rx="1" />
+            <rect x="14" y="3" width="7" height="5" rx="1" />
+            <rect x="14" y="12" width="7" height="9" rx="1" />
+            <rect x="3" y="16" width="7" height="5" rx="1" />
+          </svg>
+          <span>Dashboard</span>
+        </button>
+
+        <button type="button" class="nav-item" data-section="transactions">
+          <svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="8" y1="6" x2="21" y2="6" />
+            <line x1="8" y1="12" x2="21" y2="12" />
+            <line x1="8" y1="18" x2="21" y2="18" />
+            <line x1="3" y1="6" x2="3.01" y2="6" />
+            <line x1="3" y1="12" x2="3.01" y2="12" />
+            <line x1="3" y1="18" x2="3.01" y2="18" />
+          </svg>
+          <span>Transactions</span>
+        </button>
+
+        <button type="button" class="nav-item" data-section="analytics">
+          <svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="20" x2="18" y2="10" />
+            <line x1="12" y1="20" x2="12" y2="4" />
+            <line x1="6" y1="20" x2="6" y2="14" />
+          </svg>
+          <span>Analytics</span>
+        </button>
+
+        <button type="button" class="nav-item" data-section="budgets">
+          <svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M12 7v5l3 3" />
+          </svg>
+          <span>Budgets</span>
+        </button>
+
+        <button type="button" class="nav-item" data-section="settings">
+          <svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+          </svg>
+          <span>Settings</span>
+        </button>
+      </nav>
+
+      <!-- Authenticated User Profile & Logout -->
+      <div id="sidebar-user-card" class="sidebar-user-card" hidden>
+        <div class="sidebar-user-info">
+          <span id="sidebar-user-avatar" class="user-avatar" aria-hidden="true">?</span>
+          <div class="sidebar-user-text">
+            <p id="sidebar-user-name" class="sidebar-user-name"></p>
+            <p id="sidebar-user-email" class="sidebar-user-email"></p>
+          </div>
+        </div>
+        <button id="logout-btn" type="button" class="btn btn-secondary btn-sm sidebar-logout-btn">
+          Log out
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="main-wrapper">
+      <header class="page-header">
+        <div class="header-left">
+          <button
+            id="menu-toggle"
+            type="button"
+            class="icon-btn mobile-only"
+            aria-label="Open navigation menu"
+            aria-expanded="false"
+            aria-controls="sidebar"
+          >
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="3" y1="6" x2="21" y2="6" />
+              <line x1="3" y1="12" x2="21" y2="12" />
+              <line x1="3" y1="18" x2="21" y2="18" />
+            </svg>
+          </button>
+          <h1 id="page-title" class="page-title">Dashboard</h1>
+        </div>
+      </header>
+
+      <main class="main-content">
+        <!-- Dashboard Section -->
+        <section id="section-dashboard" class="content-section" aria-labelledby="page-title">
+          <div class="section-toolbar">
+            <div>
+              <p class="section-subtitle">Overview of your personal finances</p>
+              <p class="phase-note">
+                Current-month summary, 6-month overview, and latest 5 transactions from your account.
+                <span id="dashboard-refreshing-indicator" class="refreshing-badge" hidden>
+                  <span class="spinner spinner--sm" aria-hidden="true"></span>
+                  <span>Refreshing...</span>
+                </span>
+              </p>
+            </div>
+            <button
+              type="button"
+              class="btn btn-primary js-add-transaction-btn"
+            >
+              + Add Transaction
+            </button>
+          </div>
+
+          <div id="dashboard-storage-warning" class="alert-warning" role="alert" hidden></div>
+
+          <div id="dashboard-loading-state" class="card loading-state" role="status" aria-live="polite" hidden>
+            <span class="spinner" aria-hidden="true"></span>
+            <p class="loading-state-text">Loading dashboard...</p>
+          </div>
+
+          <div id="dashboard-error-state" class="card empty-state empty-state--large error-state" role="alert" hidden>
+            <p class="empty-state-title">Unable to load dashboard</p>
+            <p id="dashboard-error-message" class="empty-state-text">
+              We couldn't reach the server to load your dashboard.
+            </p>
+            <div class="empty-state-actions">
+              <button id="dashboard-retry-btn" type="button" class="btn btn-secondary">
+                Retry
+              </button>
+            </div>
+          </div>
+
+          <div id="dashboard-content">
+          <div class="summary-grid">
+            <article class="card summary-card">
+              <span class="summary-label">Income This Month</span>
+              <p id="dashboard-total-income" class="summary-value summary-value--income">₹0.00</p>
+            </article>
+
+            <article class="card summary-card">
+              <span class="summary-label">Expenses This Month</span>
+              <p id="dashboard-total-expenses" class="summary-value summary-value--expense">₹0.00</p>
+            </article>
+
+            <article class="card summary-card">
+              <span class="summary-label">Balance This Month</span>
+              <p id="dashboard-available-balance" class="summary-value">₹0.00</p>
+              <span class="summary-hint">Current-month income minus current-month expenses</span>
+            </article>
+          </div>
+
+          <div class="dashboard-grid">
+            <article class="card">
+              <div class="card-header card-header--row">
+                <h2 class="card-title">Expenses by Category — This Month</h2>
+                <span id="dashboard-category-total" class="result-count" hidden></span>
+              </div>
+              <div id="dashboard-category-empty" class="empty-state">
+                <p class="empty-state-title">No spending data yet</p>
+                <p class="empty-state-text">
+                  Category breakdown will appear here once expense transactions are recorded.
+                </p>
+              </div>
+              <div id="dashboard-category-error" class="alert-warning" role="alert" hidden></div>
+              <div id="dashboard-category-chart-wrap" class="chart-section" hidden>
+                <div class="chart-canvas-wrap chart-canvas-wrap--doughnut">
+                  <canvas id="dashboard-category-chart" aria-label="Spending by category doughnut chart" role="img"></canvas>
+                </div>
+                <ul id="dashboard-category-breakdown" class="chart-breakdown-list" aria-label="Category expense breakdown"></ul>
+              </div>
+            </article>
+
+            <article class="card">
+              <div class="card-header card-header--row">
+                <h2 class="card-title">Income vs Expenses — Last 6 Months</h2>
+                <span id="dashboard-monthly-period" class="result-count" hidden></span>
+              </div>
+              <div id="dashboard-monthly-empty" class="empty-state">
+                <p class="empty-state-title">No monthly data yet</p>
+                <p class="empty-state-text">
+                  Monthly income and expense summaries will appear here once transactions are recorded.
+                </p>
+              </div>
+              <div id="dashboard-monthly-error" class="alert-warning" role="alert" hidden></div>
+              <div id="dashboard-monthly-chart-wrap" class="chart-section" hidden>
+                <div class="chart-canvas-wrap">
+                  <canvas id="dashboard-monthly-chart" aria-label="Monthly income and expenses bar chart" role="img"></canvas>
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <article class="card">
+            <div class="card-header card-header--row">
+              <h2 class="card-title">Recent Transactions</h2>
+              <button
+                id="view-all-transactions-btn"
+                type="button"
+                class="btn btn-secondary btn-sm"
+              >
+                View All Transactions
+              </button>
+            </div>
+            <div id="dashboard-recent-empty" class="empty-state">
+              <p class="empty-state-title">No recent transactions</p>
+              <p class="empty-state-text">
+                You have not added any transactions yet. Click "+ Add Transaction" to record your first income or expense.
+              </p>
+            </div>
+            <ul id="dashboard-recent-list" class="recent-list" hidden></ul>
+          </article>
+          </div>
+        </section>
+
+        <!-- Transactions Section -->
+        <section id="section-transactions" class="content-section" aria-labelledby="page-title" hidden>
+          <div class="section-toolbar">
+            <div>
+              <p class="section-subtitle">View and manage your transaction history</p>
+              <p class="phase-note">
+                Transactions are saved to your account in PostgreSQL and synced across refreshes and devices.
+              </p>
+            </div>
+            <button
+              type="button"
+              class="btn btn-primary js-add-transaction-btn"
+            >
+              + Add Transaction
+            </button>
+          </div>
+
+          <div id="storage-warning-banner" class="alert-warning" role="alert" hidden></div>
+
+          <!-- Compact Search, Sort & Filter Controls -->
+          <div class="transactions-controls-bar" aria-label="Search, sort, and filter transactions">
+            <div class="controls-search">
+              <input
+                type="search"
+                id="filter-search"
+                class="form-control"
+                aria-label="Search transactions by title or notes"
+                placeholder="Search title or notes..."
+              />
+            </div>
+
+            <div class="controls-right">
+              <select
+                id="filter-sort"
+                class="form-control controls-sort"
+                aria-label="Sort transactions"
+              >
+                <option value="newest">Newest First</option>
+                <option value="oldest">Oldest First</option>
+                <option value="highest">Highest Amount</option>
+                <option value="lowest">Lowest Amount</option>
+              </select>
+
+              <button
+                id="open-filter-modal-btn"
+                type="button"
+                class="btn btn-secondary filter-trigger-btn"
+                aria-haspopup="dialog"
+                aria-controls="filter-modal"
+              >
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3" />
+                </svg>
+                <span>Filters</span>
+                <span id="active-filter-count" class="badge-count" hidden>0</span>
+              </button>
+
+              <button
+                id="clear-advanced-filters-btn"
+                type="button"
+                class="btn btn-secondary btn-sm"
+                hidden
+              >
+                Clear
+              </button>
+            </div>
+          </div>
+
+          <!-- Filtered Financial Summary -->
+          <div class="filtered-summary-grid" aria-label="Filtered transaction summary">
+            <article class="card summary-card">
+              <span class="summary-label">Filtered Income</span>
+              <p id="filtered-total-income" class="summary-value summary-value--income">₹0.00</p>
+            </article>
+
+            <article class="card summary-card">
+              <span class="summary-label">Filtered Expenses</span>
+              <p id="filtered-total-expenses" class="summary-value summary-value--expense">₹0.00</p>
+            </article>
+
+            <article class="card summary-card">
+              <span class="summary-label">Filtered Net Amount</span>
+              <p id="filtered-net-amount" class="summary-value">₹0.00</p>
+            </article>
+          </div>
+
+          <article class="card">
+            <div class="card-header card-header--row">
+              <div class="card-title-group">
+                <h2 class="card-title">Transaction History</h2>
+                <span id="transactions-refreshing-indicator" class="refreshing-badge" hidden>
+                  <span class="spinner spinner--sm" aria-hidden="true"></span>
+                  <span>Refreshing...</span>
+                </span>
+              </div>
+              <p id="transactions-result-count" class="result-count">Showing 0 of 0 transactions</p>
+            </div>
+
+            <div id="transactions-loading-state" class="loading-state" role="status" aria-live="polite" hidden>
+              <span class="spinner" aria-hidden="true"></span>
+              <p class="loading-state-text">Loading transactions...</p>
+            </div>
+
+            <div id="transactions-error-state" class="empty-state empty-state--large error-state" role="alert" hidden>
+              <p class="empty-state-title">Unable to load transactions</p>
+              <p id="transactions-error-message" class="empty-state-text">
+                We couldn't reach the server to load your transactions.
+              </p>
+              <div class="empty-state-actions">
+                <button id="transactions-retry-btn" type="button" class="btn btn-secondary">
+                  Retry
+                </button>
+              </div>
+            </div>
+
+            <div id="transactions-empty-state" class="empty-state empty-state--large">
+              <p class="empty-state-title">No transactions added yet</p>
+              <p class="empty-state-text">
+                Click "+ Add Transaction" to record your first income or expense.
+              </p>
+              <div class="empty-state-actions">
+                <button type="button" class="btn btn-primary js-add-transaction-btn">
+                  + Add Transaction
+                </button>
+              </div>
+            </div>
+
+            <div id="transactions-no-match-state" class="empty-state empty-state--large" hidden>
+              <p class="empty-state-title">No matching transactions</p>
+              <p class="empty-state-text">
+                No transactions match your current search or filter criteria. Try adjusting or resetting your filters.
+              </p>
+              <div class="empty-state-actions">
+                <button id="no-match-reset-btn" type="button" class="btn btn-secondary">
+                  Reset Filters
+                </button>
+              </div>
+            </div>
+
+            <div id="transactions-list-wrapper" class="table-wrapper" hidden>
+              <table class="transactions-table" aria-label="Transaction history">
+                <thead>
+                  <tr>
+                    <th scope="col">Date</th>
+                    <th scope="col">Title</th>
+                    <th scope="col">Type</th>
+                    <th scope="col">Category</th>
+                    <th scope="col">Payment Method</th>
+                    <th scope="col" class="text-right">Amount</th>
+                    <th scope="col" class="text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="transactions-tbody"></tbody>
+              </table>
+            </div>
+
+            <nav id="transactions-pagination" class="pagination-bar" aria-label="Transaction pages" hidden></nav>
+          </article>
+        </section>
+
+        <!-- Analytics Section -->
+        <section id="section-analytics" class="content-section" aria-labelledby="page-title" hidden>
+          <div class="section-toolbar">
+            <div>
+              <p class="section-subtitle">Visual insights into your spending habits</p>
+              <p class="phase-note">
+                <span id="analytics-period-label">Period: This Month</span>
+                <span id="analytics-refreshing-indicator" class="refreshing-badge" hidden>
+                  <span class="spinner spinner--sm" aria-hidden="true"></span>
+                  <span>Refreshing...</span>
+                </span>
+              </p>
+            </div>
+            <button
+              id="open-period-modal-btn"
+              type="button"
+              class="btn btn-secondary filter-trigger-btn"
+              aria-haspopup="dialog"
+              aria-controls="analytics-period-modal"
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+                <line x1="16" y1="2" x2="16" y2="6" />
+                <line x1="8" y1="2" x2="8" y2="6" />
+                <line x1="3" y1="10" x2="21" y2="10" />
+              </svg>
+              <span>Period</span>
+            </button>
+          </div>
+
+          <div id="analytics-storage-warning" class="alert-warning" role="alert" hidden></div>
+
+          <div id="analytics-loading-state" class="card loading-state" role="status" aria-live="polite" hidden>
+            <span class="spinner" aria-hidden="true"></span>
+            <p class="loading-state-text">Loading analytics...</p>
+          </div>
+
+          <div id="analytics-error-state" class="card empty-state empty-state--large error-state" role="alert" hidden>
+            <p class="empty-state-title">Unable to load analytics</p>
+            <p id="analytics-error-message" class="empty-state-text">
+              We couldn't reach the server to load your analytics.
+            </p>
+            <div class="empty-state-actions">
+              <button id="analytics-retry-btn" type="button" class="btn btn-secondary">
+                Retry
+              </button>
+            </div>
+          </div>
+
+          <div id="analytics-content">
+          <!-- Analytics Summary Cards -->
+          <div class="analytics-summary-grid" aria-label="Analytics financial summary">
+            <article class="card summary-card">
+              <span class="summary-label">Total Income</span>
+              <p id="analytics-total-income" class="summary-value summary-value--income">₹0.00</p>
+            </article>
+
+            <article class="card summary-card">
+              <span class="summary-label">Total Expenses</span>
+              <p id="analytics-total-expenses" class="summary-value summary-value--expense">₹0.00</p>
+            </article>
+
+            <article class="card summary-card">
+              <span class="summary-label">Net Savings</span>
+              <p id="analytics-net-savings" class="summary-value">₹0.00</p>
+            </article>
+
+            <article class="card summary-card">
+              <span class="summary-label">Savings Rate</span>
+              <p id="analytics-savings-rate" class="summary-value">N/A</p>
+            </article>
+          </div>
+
+          <!-- Analytics Charts Grid -->
+          <div class="analytics-charts-grid">
+            <article class="card">
+              <div class="card-header card-header--row">
+                <h2 class="card-title">Expense Breakdown by Category</h2>
+              </div>
+              <div id="analytics-category-empty" class="empty-state">
+                <p class="empty-state-title">No expense data</p>
+                <p class="empty-state-text">
+                  Record expenses in this period to view category percentages.
+                </p>
+              </div>
+              <div id="analytics-category-error" class="alert-warning" role="alert" hidden></div>
+              <div id="analytics-category-chart-wrap" class="chart-section" hidden>
+                <div class="chart-canvas-wrap chart-canvas-wrap--doughnut">
+                  <canvas id="analytics-category-chart" aria-label="Analytics expense breakdown by category chart" role="img"></canvas>
+                </div>
+                <ul id="analytics-category-breakdown" class="chart-breakdown-list" aria-label="Analytics category breakdown"></ul>
+              </div>
+            </article>
+
+            <article class="card">
+              <div class="card-header card-header--row">
+                <h2 class="card-title">Income vs Expenses</h2>
+              </div>
+              <div id="analytics-monthly-empty" class="empty-state">
+                <p class="empty-state-title">No transaction data</p>
+                <p class="empty-state-text">
+                  Monthly income and expense comparisons will appear here.
+                </p>
+              </div>
+              <div id="analytics-monthly-error" class="alert-warning" role="alert" hidden></div>
+              <div id="analytics-monthly-chart-wrap" class="chart-section" hidden>
+                <div class="chart-canvas-wrap">
+                  <canvas id="analytics-monthly-chart" aria-label="Income versus expenses bar chart" role="img"></canvas>
+                </div>
+              </div>
+            </article>
+
+            <article class="card">
+              <div class="card-header card-header--row">
+                <h2 class="card-title">Spending Trend</h2>
+                <span id="analytics-trend-meta" class="result-count" hidden></span>
+              </div>
+              <div id="analytics-trend-empty" class="empty-state">
+                <p class="empty-state-title">No spending trend data</p>
+                <p class="empty-state-text">
+                  Expense trends over time will appear once expenses are recorded.
+                </p>
+              </div>
+              <div id="analytics-trend-error" class="alert-warning" role="alert" hidden></div>
+              <div id="analytics-trend-chart-wrap" class="chart-section" hidden>
+                <div class="chart-canvas-wrap">
+                  <canvas id="analytics-trend-chart" aria-label="Spending trend line chart" role="img"></canvas>
+                </div>
+              </div>
+            </article>
+
+            <article class="card">
+              <div class="card-header card-header--row">
+                <h2 class="card-title">Spending by Payment Method</h2>
+              </div>
+              <div id="analytics-payment-empty" class="empty-state">
+                <p class="empty-state-title">No payment method data</p>
+                <p class="empty-state-text">
+                  Expense totals grouped by payment method will appear here.
+                </p>
+              </div>
+              <div id="analytics-payment-error" class="alert-warning" role="alert" hidden></div>
+              <div id="analytics-payment-chart-wrap" class="chart-section" hidden>
+                <div class="chart-canvas-wrap">
+                  <canvas id="analytics-payment-chart" aria-label="Spending by payment method horizontal bar chart" role="img"></canvas>
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <!-- Financial Insights -->
+          <article class="card">
+            <div class="card-header">
+              <h2 class="card-title">Financial Insights</h2>
+            </div>
+            <div class="analytics-insights-grid">
+              <div class="insight-item">
+                <span class="summary-label">Highest Spending Category</span>
+                <p id="insight-top-category" class="insight-value">N/A</p>
+              </div>
+              <div class="insight-item">
+                <span class="summary-label">Highest Individual Expense</span>
+                <p id="insight-top-expense" class="insight-value">N/A</p>
+              </div>
+              <div class="insight-item">
+                <span class="summary-label">Total Transactions</span>
+                <p id="insight-total-count" class="insight-value">0</p>
+              </div>
+              <div class="insight-item">
+                <span class="summary-label">Average Expense</span>
+                <p id="insight-avg-expense" class="insight-value">N/A</p>
+              </div>
+            </div>
+          </article>
+          </div>
+        </section>
+
+        <!-- Budgets Section -->
+        <section id="section-budgets" class="content-section" aria-labelledby="page-title" hidden>
+          <div class="section-toolbar">
+            <div>
+              <p class="section-subtitle">Plan and track your category spending limits</p>
+              <p class="phase-note">
+                Summary cards cover budgeted categories only for the selected month.
+                <span id="budgets-refreshing-indicator" class="refreshing-badge" hidden>
+                  <span class="spinner spinner--sm" aria-hidden="true"></span>
+                  <span>Refreshing...</span>
+                </span>
+              </p>
+            </div>
+            <div class="budget-toolbar-controls">
+              <div class="budget-month-control">
+                <label for="budget-month-picker" class="sr-only">Budget Month</label>
+                <input
+                  type="month"
+                  id="budget-month-picker"
+                  class="form-control"
+                  aria-label="Select budget month"
+                />
+              </div>
+              <button
+                id="open-budget-modal-btn"
+                type="button"
+                class="btn btn-primary"
+              >
+                + Create Budget
+              </button>
+            </div>
+          </div>
+
+          <div id="budget-storage-warning" class="alert-warning" role="alert" hidden></div>
+
+          <!-- Budget Summary Cards -->
+          <div class="summary-grid budget-summary-grid" aria-label="Monthly budget summary">
+            <article class="card summary-card">
+              <span class="summary-label">Total Budget</span>
+              <p id="budget-summary-total" class="summary-value">₹0.00</p>
+            </article>
+
+            <article class="card summary-card">
+              <span class="summary-label">Total Spent</span>
+              <p id="budget-summary-used" class="summary-value summary-value--expense">₹0.00</p>
+            </article>
+
+            <article class="card summary-card">
+              <span class="summary-label">Total Remaining</span>
+              <p id="budget-summary-remaining" class="summary-value">₹0.00</p>
+            </article>
+
+            <article class="card summary-card">
+              <span class="summary-label">Total Exceeded</span>
+              <p id="budget-summary-exceeded" class="summary-value summary-value--expense">₹0.00</p>
+            </article>
+          </div>
+
+          <p id="budget-status-summary" class="budget-status-counts" hidden></p>
+
+          <div id="budgets-loading-state" class="card loading-state" role="status" aria-live="polite" hidden>
+            <span class="spinner" aria-hidden="true"></span>
+            <p class="loading-state-text">Loading budgets...</p>
+          </div>
+
+          <div id="budgets-error-state" class="card empty-state empty-state--large error-state" role="alert" hidden>
+            <p class="empty-state-title">Unable to load budgets</p>
+            <p id="budgets-error-message" class="empty-state-text">
+              We couldn't reach the server to load your budgets.
+            </p>
+            <div class="empty-state-actions">
+              <button id="budgets-retry-btn" type="button" class="btn btn-secondary">
+                Retry
+              </button>
+            </div>
+          </div>
+
+          <div id="budgets-empty-state" class="card empty-state empty-state--large">
+            <p class="empty-state-title">No budgets for this month</p>
+            <p class="empty-state-text">
+              Create a category budget for the selected month to track your spending limits.
+            </p>
+            <div class="empty-state-actions">
+              <button id="empty-create-budget-btn" type="button" class="btn btn-primary">
+                + Create Budget
+              </button>
+            </div>
+          </div>
+
+          <div id="budgets-grid" class="budgets-grid" hidden></div>
+        </section>
+
+        <!-- Settings Section -->
+        <section id="section-settings" class="content-section" aria-labelledby="page-title" hidden>
+          <div class="section-toolbar">
+            <p class="section-subtitle">Manage your profile, appearance, and account security</p>
+          </div>
+
+          <div id="settings-loading-state" class="card loading-state" role="status" aria-live="polite" hidden>
+            <span class="spinner" aria-hidden="true"></span>
+            <p class="loading-state-text">Loading settings...</p>
+          </div>
+
+          <div id="settings-error-state" class="card empty-state empty-state--large error-state" role="alert" hidden>
+            <p class="empty-state-title">Unable to load profile</p>
+            <p id="settings-error-message" class="empty-state-text">
+              We couldn't reach the server to load your profile.
+            </p>
+            <div class="empty-state-actions">
+              <button id="settings-retry-btn" type="button" class="btn btn-secondary">
+                Retry
+              </button>
+            </div>
+          </div>
+
+          <div id="settings-content" class="settings-stack">
+            <!-- Profile Card -->
+            <article class="card">
+              <div class="card-header card-header--row">
+                <h2 class="card-title">Profile</h2>
+                <button id="open-edit-profile-btn" type="button" class="btn btn-secondary btn-sm">
+                  Edit Profile
+                </button>
+              </div>
+              <div class="settings-profile-row">
+                <span id="settings-profile-avatar" class="user-avatar user-avatar--lg" aria-hidden="true">?</span>
+                <div class="settings-profile-details">
+                  <p id="settings-profile-name" class="settings-profile-name"></p>
+                  <p id="settings-profile-email" class="settings-profile-email"></p>
+                  <span id="settings-profile-verified" class="verification-badge"></span>
+                </div>
+              </div>
+            </article>
+
+            <!-- Appearance Card -->
+            <article class="card">
+              <div class="card-header">
+                <h2 class="card-title">Appearance</h2>
+              </div>
+              <div class="setting-row">
+                <div class="setting-info">
+                  <p class="setting-label">Theme Preference</p>
+                  <p class="setting-description">
+                    Switch between light and dark themes. Preferences are saved to your account and synced across devices.
+                  </p>
+                  <p id="settings-theme-status" class="setting-status" role="status" aria-live="polite"></p>
+                </div>
+                <button
+                  id="theme-toggle"
+                  type="button"
+                  class="theme-switch"
+                  role="switch"
+                  aria-checked="false"
+                  aria-label="Toggle dark mode"
+                >
+                  <span class="theme-switch-track">
+                    <span class="theme-switch-thumb"></span>
+                  </span>
+                  <span id="theme-toggle-text" class="theme-switch-text">Light</span>
+                </button>
+              </div>
+            </article>
+
+            <!-- Security Card -->
+            <article class="card">
+              <div class="card-header">
+                <h2 class="card-title">Security</h2>
+              </div>
+              <div class="setting-row">
+                <div class="setting-info">
+                  <p class="setting-label">Password</p>
+                  <p class="setting-description">
+                    Changing your password will sign you out of all devices, including this device.
+                  </p>
+                </div>
+                <button id="open-change-password-btn" type="button" class="btn btn-secondary">
+                  Change Password
+                </button>
+              </div>
+            </article>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Add / Edit Transaction Modal -->
+  <div
+    id="transaction-modal"
+    class="modal-backdrop"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="transaction-modal-title"
+    hidden
+  >
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 id="transaction-modal-title" class="modal-title">Add Transaction</h2>
+        <button
+          id="transaction-modal-close"
+          type="button"
+          class="icon-btn"
+          aria-label="Close transaction dialog"
+        >
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="transaction-form" class="modal-form" novalidate>
+        <div class="form-group">
+          <fieldset class="type-fieldset">
+            <legend class="form-label">Transaction Type <span class="required-mark" aria-hidden="true">*</span></legend>
+            <div class="type-selector">
+              <label class="type-option">
+                <input type="radio" name="type" id="tx-type-expense" value="expense" checked />
+                <span>Expense</span>
+              </label>
+              <label class="type-option">
+                <input type="radio" name="type" id="tx-type-income" value="income" />
+                <span>Income</span>
+              </label>
+            </div>
+          </fieldset>
+          <p id="tx-type-error" class="form-error" role="alert"></p>
+        </div>
+
+        <div class="form-group">
+          <label for="tx-title" class="form-label">
+            Title <span class="required-mark" aria-hidden="true">*</span>
+          </label>
+          <input
+            type="text"
+            id="tx-title"
+            name="title"
+            class="form-control"
+            maxlength="100"
+            placeholder="e.g., Grocery shopping, Monthly salary"
+            required
+          />
+          <p id="tx-title-error" class="form-error" role="alert"></p>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="tx-amount" class="form-label">
+              Amount (INR) <span class="required-mark" aria-hidden="true">*</span>
+            </label>
+            <input
+              type="text"
+              inputmode="decimal"
+              id="tx-amount"
+              name="amount"
+              class="form-control"
+              placeholder="0.00"
+              required
+            />
+            <p id="tx-amount-error" class="form-error" role="alert"></p>
+          </div>
+
+          <div class="form-group">
+            <label for="tx-date" class="form-label">
+              Date <span class="required-mark" aria-hidden="true">*</span>
+            </label>
+            <input
+              type="date"
+              id="tx-date"
+              name="date"
+              class="form-control"
+              required
+            />
+            <p id="tx-date-error" class="form-error" role="alert"></p>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="tx-category" class="form-label">
+              Category <span class="required-mark" aria-hidden="true">*</span>
+            </label>
+            <select id="tx-category" name="category" class="form-control" required></select>
+            <p id="tx-category-error" class="form-error" role="alert"></p>
+          </div>
+
+          <div class="form-group">
+            <label for="tx-payment-method" class="form-label">Payment Method</label>
+            <select id="tx-payment-method" name="paymentMethod" class="form-control">
+              <option value="Not specified">Not specified</option>
+              <option value="Cash">Cash</option>
+              <option value="UPI">UPI</option>
+              <option value="Debit Card">Debit Card</option>
+              <option value="Credit Card">Credit Card</option>
+              <option value="Bank Transfer">Bank Transfer</option>
+              <option value="Other">Other</option>
+            </select>
+            <p id="tx-payment-method-error" class="form-error" role="alert"></p>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="tx-notes" class="form-label">Notes</label>
+          <textarea
+            id="tx-notes"
+            name="notes"
+            class="form-control form-textarea"
+            rows="2"
+            maxlength="300"
+            placeholder="Optional additional details..."
+          ></textarea>
+        </div>
+
+        <div class="modal-footer">
+          <button id="tx-cancel-btn" type="button" class="btn btn-secondary">
+            Cancel
+          </button>
+          <button id="tx-save-btn" type="submit" class="btn btn-primary">
+            Save Transaction
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Delete Confirmation Modal -->
+  <div
+    id="delete-modal"
+    class="modal-backdrop"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="delete-modal-title"
+    hidden
+  >
+    <div class="modal-dialog modal-dialog--sm">
+      <div class="modal-header">
+        <h2 id="delete-modal-title" class="modal-title">Delete Transaction</h2>
+        <button
+          id="delete-modal-close"
+          type="button"
+          class="icon-btn"
+          aria-label="Close delete confirmation dialog"
+        >
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <p id="delete-modal-message" class="delete-message"></p>
+      </div>
+
+      <div class="modal-footer">
+        <button id="delete-cancel-btn" type="button" class="btn btn-secondary">
+          Cancel
+        </button>
+        <button id="delete-confirm-btn" type="button" class="btn btn-danger">
+          Delete
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Filter Transactions Modal -->
+  <div
+    id="filter-modal"
+    class="modal-backdrop"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="filter-modal-title"
+    hidden
+  >
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 id="filter-modal-title" class="modal-title">Filter Transactions</h2>
+        <button
+          id="filter-modal-close"
+          type="button"
+          class="icon-btn"
+          aria-label="Close filter dialog"
+        >
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="filter-form" class="modal-form" novalidate>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="modal-filter-type" class="form-label">Transaction Type</label>
+            <select id="modal-filter-type" class="form-control">
+              <option value="all">All Types</option>
+              <option value="income">Income</option>
+              <option value="expense">Expense</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="modal-filter-category" class="form-label">Category</label>
+            <select id="modal-filter-category" class="form-control">
+              <option value="all">All Categories</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="modal-filter-payment-method" class="form-label">Payment Method</label>
+          <select id="modal-filter-payment-method" class="form-control">
+            <option value="all">All Payment Methods</option>
+            <option value="Not specified">Not specified</option>
+            <option value="Cash">Cash</option>
+            <option value="UPI">UPI</option>
+            <option value="Debit Card">Debit Card</option>
+            <option value="Credit Card">Credit Card</option>
+            <option value="Bank Transfer">Bank Transfer</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="modal-filter-date-from" class="form-label">From Date</label>
+            <input type="date" id="modal-filter-date-from" class="form-control" />
+          </div>
+
+          <div class="form-group">
+            <label for="modal-filter-date-to" class="form-label">To Date</label>
+            <input type="date" id="modal-filter-date-to" class="form-control" />
+          </div>
+        </div>
+
+        <p id="modal-filter-date-error" class="form-error" role="alert"></p>
+
+        <div class="modal-footer">
+          <button id="modal-filter-reset-btn" type="button" class="btn btn-secondary">
+            Reset
+          </button>
+          <button id="modal-filter-apply-btn" type="submit" class="btn btn-primary">
+            Apply Filters
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Analytics Period Selector Modal -->
+  <div
+    id="analytics-period-modal"
+    class="modal-backdrop"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="analytics-period-modal-title"
+    hidden
+  >
+    <div class="modal-dialog modal-dialog--sm">
+      <div class="modal-header">
+        <h2 id="analytics-period-modal-title" class="modal-title">Select Analytics Period</h2>
+        <button
+          id="analytics-period-close"
+          type="button"
+          class="icon-btn"
+          aria-label="Close period selector"
+        >
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="analytics-period-form" class="modal-form" novalidate>
+        <div class="form-group">
+          <label for="analytics-period-type" class="form-label">Period</label>
+          <select id="analytics-period-type" class="form-control">
+            <option value="all_time">All Time</option>
+            <option value="this_month">This Month</option>
+            <option value="last_month">Last Month</option>
+            <option value="this_year">This Year</option>
+            <option value="custom_month">Custom Month</option>
+            <option value="custom_year">Custom Year</option>
+            <option value="custom_range">Custom Date Range</option>
+          </select>
+        </div>
+
+        <div id="analytics-custom-month-group" class="form-group" hidden>
+          <label for="analytics-custom-month" class="form-label">Select Month</label>
+          <input type="month" id="analytics-custom-month" class="form-control" />
+        </div>
+
+        <div id="analytics-custom-year-group" class="form-group" hidden>
+          <label for="analytics-custom-year" class="form-label">Select Year</label>
+          <input
+            type="number"
+            id="analytics-custom-year"
+            class="form-control"
+            min="1970"
+            max="2100"
+            placeholder="e.g., 2026"
+          />
+        </div>
+
+        <div id="analytics-custom-range-group" class="form-row" hidden>
+          <div class="form-group">
+            <label for="analytics-date-from" class="form-label">From Date</label>
+            <input type="date" id="analytics-date-from" class="form-control" />
+          </div>
+          <div class="form-group">
+            <label for="analytics-date-to" class="form-label">To Date</label>
+            <input type="date" id="analytics-date-to" class="form-control" />
+          </div>
+        </div>
+
+        <p id="analytics-period-error" class="form-error" role="alert"></p>
+
+        <div class="modal-footer">
+          <button id="analytics-period-reset-btn" type="button" class="btn btn-secondary">
+            Reset
+          </button>
+          <button id="analytics-period-apply-btn" type="submit" class="btn btn-primary">
+            Apply
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Create / Edit Budget Modal -->
+  <div
+    id="budget-modal"
+    class="modal-backdrop"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="budget-modal-title"
+    hidden
+  >
+    <div class="modal-dialog modal-dialog--sm">
+      <div class="modal-header">
+        <h2 id="budget-modal-title" class="modal-title">Create Budget</h2>
+        <button
+          id="budget-modal-close"
+          type="button"
+          class="icon-btn"
+          aria-label="Close budget dialog"
+        >
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="budget-form" class="modal-form" novalidate>
+        <div class="form-group">
+          <label for="budget-category" class="form-label">
+            Expense Category <span class="required-mark" aria-hidden="true">*</span>
+          </label>
+          <select id="budget-category" name="category" class="form-control" required></select>
+          <p id="budget-category-error" class="form-error" role="alert"></p>
+        </div>
+
+        <div class="form-group">
+          <label for="budget-month" class="form-label">
+            Budget Month <span class="required-mark" aria-hidden="true">*</span>
+          </label>
+          <input
+            type="month"
+            id="budget-month"
+            name="month"
+            class="form-control"
+            required
+          />
+          <p id="budget-month-error" class="form-error" role="alert"></p>
+        </div>
+
+        <div class="form-group">
+          <label for="budget-amount" class="form-label">
+            Budget Amount (INR) <span class="required-mark" aria-hidden="true">*</span>
+          </label>
+          <input
+            type="text"
+            inputmode="decimal"
+            id="budget-amount"
+            name="amount"
+            class="form-control"
+            placeholder="0.00"
+            required
+          />
+          <p id="budget-amount-error" class="form-error" role="alert"></p>
+        </div>
+
+        <div class="modal-footer">
+          <button id="budget-cancel-btn" type="button" class="btn btn-secondary">
+            Cancel
+          </button>
+          <button id="budget-save-btn" type="submit" class="btn btn-primary">
+            Save Budget
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Delete Budget Confirmation Modal -->
+  <div
+    id="delete-budget-modal"
+    class="modal-backdrop"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="delete-budget-modal-title"
+    hidden
+  >
+    <div class="modal-dialog modal-dialog--sm">
+      <div class="modal-header">
+        <h2 id="delete-budget-modal-title" class="modal-title">Delete Budget</h2>
+        <button
+          id="delete-budget-modal-close"
+          type="button"
+          class="icon-btn"
+          aria-label="Close delete budget dialog"
+        >
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <p id="delete-budget-message" class="delete-message"></p>
+      </div>
+
+      <div class="modal-footer">
+        <button id="delete-budget-cancel-btn" type="button" class="btn btn-secondary">
+          Cancel
+        </button>
+        <button id="delete-budget-confirm-btn" type="button" class="btn btn-danger">
+          Delete
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Logout Confirmation Modal -->
+  <div
+    id="logout-modal"
+    class="modal-backdrop"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="logout-modal-title"
+    hidden
+  >
+    <div class="modal-dialog modal-dialog--sm">
+      <div class="modal-header">
+        <h2 id="logout-modal-title" class="modal-title">Confirm logout</h2>
+        <button
+          id="logout-modal-close"
+          type="button"
+          class="icon-btn"
+          aria-label="Close logout confirmation dialog"
+        >
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <p class="delete-message">Are you sure you want to log out of your account?</p>
+        <p id="logout-modal-error" class="form-error" role="alert"></p>
+      </div>
+
+      <div class="modal-footer">
+        <button id="logout-cancel-btn" type="button" class="btn btn-secondary">
+          Cancel
+        </button>
+        <button id="logout-confirm-btn" type="button" class="btn btn-danger">
+          Log out
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Profile Modal -->
+  <div
+    id="edit-profile-modal"
+    class="modal-backdrop"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="edit-profile-modal-title"
+    hidden
+  >
+    <div class="modal-dialog modal-dialog--sm">
+      <div class="modal-header">
+        <h2 id="edit-profile-modal-title" class="modal-title">Edit Profile</h2>
+        <button
+          id="edit-profile-modal-close"
+          type="button"
+          class="icon-btn"
+          aria-label="Close edit profile dialog"
+        >
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="edit-profile-form" class="modal-form" novalidate>
+        <div class="form-group">
+          <label for="edit-profile-fullname" class="form-label">Full Name</label>
+          <input
+            type="text"
+            id="edit-profile-fullname"
+            class="form-control"
+            maxlength="100"
+            autocomplete="name"
+            required
+          />
+          <p id="edit-profile-fullname-error" class="form-error" role="alert"></p>
+        </div>
+
+        <div class="form-group">
+          <label for="edit-profile-email" class="form-label">Email Address (Read-only)</label>
+          <input
+            type="email"
+            id="edit-profile-email"
+            class="form-control"
+            readonly
+            disabled
+          />
+        </div>
+
+        <p id="edit-profile-form-error" class="form-error" role="alert"></p>
+
+        <div class="modal-footer">
+          <button id="edit-profile-cancel-btn" type="button" class="btn btn-secondary">
+            Cancel
+          </button>
+          <button id="edit-profile-save-btn" type="submit" class="btn btn-primary">
+            Save Changes
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Change Password Modal -->
+  <div
+    id="change-password-modal"
+    class="modal-backdrop"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="change-password-modal-title"
+    hidden
+  >
+    <div class="modal-dialog modal-dialog--sm">
+      <div class="modal-header">
+        <h2 id="change-password-modal-title" class="modal-title">Change Password</h2>
+        <button
+          id="change-password-modal-close"
+          type="button"
+          class="icon-btn"
+          aria-label="Close change password dialog"
+        >
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="change-password-form" class="modal-form" novalidate>
+        <div class="alert-warning" role="note">
+          Changing your password will sign you out of all devices, including this device. You will need to sign in again.
+        </div>
+
+        <div class="form-group">
+          <label for="cp-current-password" class="form-label">Current Password</label>
+          <div class="password-input-wrap">
+            <input
+              type="password"
+              id="cp-current-password"
+              class="form-control"
+              maxlength="128"
+              autocomplete="current-password"
+              required
+            />
+            <button
+              type="button"
+              id="cp-current-toggle"
+              class="password-toggle-btn"
+              aria-label="Show password"
+              aria-pressed="false"
+            >
+              <svg class="icon-eye-open" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                <circle cx="12" cy="12" r="3" />
+              </svg>
+              <svg class="icon-eye-closed" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" hidden>
+                <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24" />
+                <line x1="1" y1="1" x2="23" y2="23" />
+              </svg>
+            </button>
+          </div>
+          <p id="cp-current-password-error" class="form-error" role="alert"></p>
+        </div>
+
+        <div class="form-group">
+          <label for="cp-new-password" class="form-label">New Password</label>
+          <div class="password-input-wrap">
+            <input
+              type="password"
+              id="cp-new-password"
+              class="form-control"
+              maxlength="128"
+              autocomplete="new-password"
+              required
+            />
+            <button
+              type="button"
+              id="cp-new-toggle"
+              class="password-toggle-btn"
+              aria-label="Show password"
+              aria-pressed="false"
+            >
+              <svg class="icon-eye-open" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                <circle cx="12" cy="12" r="3" />
+              </svg>
+              <svg class="icon-eye-closed" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" hidden>
+                <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24" />
+                <line x1="1" y1="1" x2="23" y2="23" />
+              </svg>
+            </button>
+          </div>
+          <p class="form-hint">8–128 characters, including uppercase, lowercase, number, and special character.</p>
+          <p id="cp-new-password-error" class="form-error" role="alert"></p>
+        </div>
+
+        <div class="form-group">
+          <label for="cp-confirm-password" class="form-label">Confirm New Password</label>
+          <div class="password-input-wrap">
+            <input
+              type="password"
+              id="cp-confirm-password"
+              class="form-control"
+              maxlength="128"
+              autocomplete="new-password"
+              required
+            />
+            <button
+              type="button"
+              id="cp-confirm-toggle"
+              class="password-toggle-btn"
+              aria-label="Show password"
+              aria-pressed="false"
+            >
+              <svg class="icon-eye-open" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                <circle cx="12" cy="12" r="3" />
+              </svg>
+              <svg class="icon-eye-closed" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" hidden>
+                <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24" />
+                <line x1="1" y1="1" x2="23" y2="23" />
+              </svg>
+            </button>
+          </div>
+          <p id="cp-confirm-password-error" class="form-error" role="alert"></p>
+        </div>
+
+        <p id="cp-form-error" class="form-error" role="alert"></p>
+
+        <div class="modal-footer">
+          <button id="cp-cancel-btn" type="button" class="btn btn-secondary">
+            Cancel
+          </button>
+          <button id="cp-save-btn" type="submit" class="btn btn-primary">
+            Change Password
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notifications -->
+  <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="js/vendor/chart.umd.min.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/money.js"></script>
+  <script src="js/pagination.js"></script>
+  <script src="js/budget-warnings.js"></script>
+  <script src="js/transactions-api.js"></script>
+  <script src="js/budgets-api.js"></script>
+  <script src="js/dashboard-api.js"></script>
+  <script src="js/analytics-api.js"></script>
+  <script src="js/analytics-transformers.js"></script>
+  <script src="js/users-api.js"></script>
+  <script src="js/financial-state.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

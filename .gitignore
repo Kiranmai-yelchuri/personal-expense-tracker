@@ -1,0 +1,26 @@
+# Dependencies
+node_modules/
+
+# Environment Files (keep sanitized examples trackable)
+.env
+.env.*
+!.env.example
+!.env.production.example
+
+# Database Dumps & Backups
+*.dump
+*.sql.gz
+
+# Logs & Coverage
+*.log
+npm-debug.log*
+coverage/
+
+# Operating System Files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor / IDE Directories
+.vscode/
+.idea/

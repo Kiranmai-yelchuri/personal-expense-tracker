@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Resend Verification — Personal Expense Tracker</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/auth.css" />
+  <script src="js/theme.js"></script>
+</head>
+<body>
+  <div id="auth-page-shell" class="auth-page">
+    <header class="auth-topbar">
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="5" width="20" height="14" rx="2" />
+            <line x1="2" y1="10" x2="22" y2="10" />
+          </svg>
+        </span>
+        <span class="brand-name">ExpenseTracker</span>
+      </div>
+
+      <button
+        id="theme-toggle"
+        type="button"
+        class="theme-switch"
+        role="switch"
+        aria-checked="false"
+        aria-label="Toggle dark mode"
+      >
+        <span class="theme-switch-track">
+          <span class="theme-switch-thumb"></span>
+        </span>
+        <span id="theme-toggle-text" class="theme-switch-text">Light</span>
+      </button>
+    </header>
+
+    <main class="auth-main">
+      <section class="auth-card" aria-labelledby="resend-heading">
+        <div class="auth-header">
+          <h1 id="resend-heading" class="auth-title">Resend verification email</h1>
+          <p class="auth-subtitle">Enter your registered email address to request a new verification link.</p>
+        </div>
+
+        <div id="resend-success" class="auth-alert auth-alert--info" role="status" hidden></div>
+        <div id="resend-api-error" class="auth-alert auth-alert--error" role="alert" hidden></div>
+
+        <form id="resend-form" class="auth-form" novalidate>
+          <div class="form-group">
+            <label for="resend-email" class="form-label">
+              Email address <span class="required-mark" aria-hidden="true">*</span>
+            </label>
+            <input
+              type="email"
+              id="resend-email"
+              name="email"
+              class="form-control"
+              autocomplete="email"
+              maxlength="254"
+              placeholder="you@example.com"
+              aria-describedby="resend-email-error"
+              required
+            />
+            <p id="resend-email-error" class="form-error" role="alert"></p>
+          </div>
+
+          <button id="resend-submit-btn" type="submit" class="btn btn-primary auth-submit-btn">
+            Send verification email
+          </button>
+        </form>
+
+        <div class="auth-footer">
+          <a href="/login" class="auth-link">Back to Sign in</a>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/resend-verification.js"></script>
+</body>
+</html>
