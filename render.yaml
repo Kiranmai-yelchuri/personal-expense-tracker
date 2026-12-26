@@ -3,7 +3,7 @@ services:
     name: personal-expense-tracker
     runtime: node
     plan: free
-    buildCommand: npm --prefix backend ci --include=dev && npm --prefix backend exec -- prisma generate
+    buildCommand: npm --prefix backend ci --include=dev && npm --prefix backend run prisma:generate -- --schema=prisma/schema.prisma
     startCommand: npm --prefix backend start
     healthCheckPath: /api/health
     autoDeploy: true
